@@ -1,0 +1,144 @@
+
+<= [2026-07-06 16:54:22.085]: SFBL
+
+<= [2026-07-06 16:54:24.163]: Serial:c2,Chip:4,Package:3,Rev:3  Reason:00000000
+
+Serial PowerOnMOde:0 rtc_record:00000000
+
+ \ | /
+- SiFli Corporation
+ / | \     build on Jul  6 2026, 2.5.0 build b046469a
+ 2020 - 2022 Copyright by SiFli team
+mount /dev sucess
+lv_freetype_set_parameter: bpp 2 max_fsize 512 extern 1
+ft_callback_reg: bitmap_to_bpp registered bpp=8 mode=compat8
+[BUS]spi1 probe sdcard...
+[MSD] 18 [info] SD card goto IDLE mode OK!
+
+[MSD] 19 [info] CMD8 response : 0x01 0x00 0x00 0x01 0xAA
+
+[MSD] 20 [info] Ver2.00 or later or SDHC or SDXC memory card!
+
+[MSD] 20 SD_V2: READ_OCR
+[MSD] 21 response:1,0,ff,80
+[MSD] 21 [info] OCR is 0x00FF8000
+
+[MSD] 132 SD_V2 again: READ_OCR
+[MSD] 133 [info] OCR 2nd read is 0xC0FF8000
+
+[MSD] 133 [info] It is SD2.0 SDHC Card!!!
+
+[MSD] 135 [info] CSD Version 2.0
+
+[MSD] 136 [info] CSD : C_SIZE : 15159
+
+[MSD] 136 [info] card capacity : 7.40 Gbyte
+
+[MSD] 137 [info] sector_count : 15523840
+
+[MSD] 137 [info] TRAN_SPEED=0x32 -> card_cap_hz=25000000 Hz
+
+[SD]msd init ok
+find sd0 ok ! 200393dc
+[6884] I/drv.rtc: PSCLR=0x80000100 DivAI=128 DivAF=0 B=256
+
+[6908] I/drv.rtc: RTC use LXT RTC_CR=00000001
+
+
+[6926] I/drv.rtc: Init RTC, wake = 0
+
+
+[7081] I/drv.audprc: init 00 ADC_PATH_CFG0 0x606
+
+
+[7100] I/drv.audprc: HAL_AUDPRC_Init res 0
+
+
+[7119] I/drv.audcodec: HAL_AUDCODEC_Init res 0
+
+
+[I/FAL] Flash Abstraction Layer (V0.5.99) initialize success.
+[I/FAL] The FAL MTD NOR device (dfu) created successfully
+[I/FAL] The FAL MTD NOR device (ble) created successfully
+call par CFG1(3313)
+
+fc 9, xtal 2000, pll 2112
+
+call par CFG1(3313)
+
+fc 7, xtal 2000, pll 1691
+
+[7518] I/TOUCH: Regist touch screen driver, probe=12261a81 
+
+EPD Reader (LVGL V8 epd1) starting...
+[7693] I/drv.lcd: [NONE] -> [OPENING]
+
+[7712] I/drv.lcd: open
+
+[7722] I/drv.epic: drv_gpu opened.
+
+[7736] I/drv.lcd: HW open
+
+[7753] I/drv.lcd: Try registered LCD driver...
+
+msh />oedtps_init: vcom=1050mV, 
+[8465] I/drv.lcd: Found lcd epd_display id:85h
+
+[8484] I/drv.lcd: HW open done.
+
+[8496] I/drv.lcd: [OPENING] -> [INITIALIZED]
+
+[8513] I/drv.lcd: open done.
+
+Warning: framebuffer color depth(8) mismatch! (Should match with LV_COLOR_DEPTH)
+[8558] W/drv.epic: drv_epic_render_list_init() already called.
+
+[8641] I/TOUCH: Open
+
+[8651] I/TOUCH: Opened.
+
+[8662] I/LVGL: [littlevgl2rtt] Welcome to the littlevgl2rtt lib.
+
+[font_mgr] No font directory: /fonts
+EPD Reader LVGL UI ready, full redraw requested
+
+EPD Reader LVGL first task handled, next=10 ms
+[8859] I/TOUCH: Find touch screen driver...
+
+[8876] I/TOUCH: Probe 12261a81
+
+[8890] I/drv.gt967: probe OK
+
+[8901] I/TOUCH: touch screen found driver  200381fc, gt967
+
+[11345] E/drv.i2c: bus err:1, xfer:0/2, i2c_stat:20, i2c_errcode=24
+
+[11376] E/drv.i2c: reset and send 9 clks
+
+[11392] I/drv.gt967: Firmware version = 0x0(0)
+
+[11411] E/drv.i2c: bus err:1, xfer:0/1, i2c_stat:20, i2c_errcode=24
+
+[11440] E/drv.i2c: reset and send 9 clks
+
+[11456] E/drv.gt967: SoftReset fail
+
+
+[12927] I/epd_display: LCD_WriteMultiplePixels ColorMode=2
+
+cleared all 
+
+<= [2026-07-06 16:54:25.092]: [32671] I/epd_display: Total 32 frames, take time=604ms wait_lcd=1722(us), lut_copy=674(us)
+
+
+
+[32707] I/drv.lcd: Auto turn on display.
+
+[32723] I/drv.lcd: set brightness 50
+
+[32738] E/epd_display: Can't find device lcdlight!
+
+[32757] I/drv.lcd: display on
+
+[32769] I/drv.lcd: [INITIALIZED] -> [ON]
+

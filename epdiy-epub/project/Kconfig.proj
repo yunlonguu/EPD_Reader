@@ -7,7 +7,33 @@ config CUSTOM_MEM_MAP
 	select custom_mem_map
 	default y    
 
+config EPD_USE_LVGL
+    bool "Use LVGL framework for EPD rendering (epd1 version)"
+    default n
+    select PKG_USING_LITTLEVGL2RTT
+    help
+        Enable LVGL framework for UI rendering instead of custom Renderer.
+        This is the epd1 version that uses LVGL widgets and display driver.
 
+if EPD_USE_LVGL
+menu "app cache Memory configuration"
+    config IMAGE_CACHE_IN_PSRAM_SIZE
+        int "image cache in psram size(standalone)"
+        depends on BSP_USING_PSRAM
+        default 6291456
+
+    config IMAGE_CACHE_IN_PSRAM_SIZE
+        int
+        depends on !BSP_USING_PSRAM
+        default 0
+
+    config IMAGE_CACHE_IN_SRAM_SIZE
+        int "image cache in sram size(standalone)"
+        default 0
+endmenu
+endif
+
+if !EPD_USE_LVGL
 choice EPD_EPUB_COLOR_DEPTH
 	prompt "Select output framebuffer color depth"
 	default EPDIY_EPUB_1BPP if LCD_USING_EPD_OPMO37A3
@@ -17,8 +43,9 @@ choice EPD_EPUB_COLOR_DEPTH
 	config EPDIY_EPUB_4BPP
 		bool "EPDIY_EPUB_4BPP"    
 endchoice
+endif
 
-if !BSP_USING_BUILT_LCD
+if !BSP_USING_BUILT_LCD || EPD_USE_LVGL
 #define the EPD connection type
 	config LCD_USING_EPD_SPI
 		bool
@@ -91,12 +118,14 @@ if !BSP_USING_BUILT_LCD
         int
         default 1448 if LCD_USING_EPD_R7D005
 		default 1032 if LCD_USING_EPD_YZC085_V100
+		default 758 if LCD_USING_EPD_YZC085_V100_V12 && EPD_USE_LVGL
 		default 1032 if LCD_USING_EPD_YZC085_V100_V12
 		default 240 if LCD_USING_EPD_OPMO37A3
     config LCD_VER_RES_MAX
         int
         default 1072 if LCD_USING_EPD_R7D005
 		default 758  if LCD_USING_EPD_YZC085_V100
+		default 1032 if LCD_USING_EPD_YZC085_V100_V12 && EPD_USE_LVGL
 		default 758  if LCD_USING_EPD_YZC085_V100_V12
 		default 416  if LCD_USING_EPD_OPMO37A3
     config LCD_DPI

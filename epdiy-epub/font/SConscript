@@ -11,6 +11,12 @@ if not os.path.exists(font_file):
 else:
     print("Font file path: " + font_file)
     font_objs = Env.ConvertFont(font_file, 'epub_ttf_data')
-    font_objs = DefineGroup('font_resource', font_objs, depend = [])
+    cppdefines = []
+
+    if GetDepend('LV_USING_FREETYPE_ENGINE'):
+        font_objs += Env.FontFile(Glob('DroidSansFallback.ttf'))
+        cppdefines += ['FREETYPE_FONT_NAME=DroidSansFallback']
+
+    font_objs = DefineGroup('font_resource', font_objs, depend = [], CPPDEFINES = cppdefines)
 
 Return('font_objs')

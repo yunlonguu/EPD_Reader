@@ -4,7 +4,11 @@ from building import *
 import rtconfig
 
 cwd = GetCurrentDir()
-src = Glob('*.cpp')
+
+if GetDepend('EPD_USE_LVGL'):
+    src = []
+else:
+    src = Glob('*.cpp')
 CPPPATH = [cwd]
 objs = DefineGroup('boards', src,depend = [''],CPPPATH = CPPPATH)
 

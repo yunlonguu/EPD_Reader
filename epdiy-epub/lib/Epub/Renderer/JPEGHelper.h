@@ -1,6 +1,10 @@
 #pragma once
 
+#if defined(PKG_USING_LITTLEVGL2RTT) || defined(EPD_USE_LVGL)
 #include <tjpgd.h>
+#else
+#include "../../tjpgd3/src/tjpgd.h"
+#endif
 #include <string>
 #include "ImageHelper.h"
 

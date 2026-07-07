@@ -30,6 +30,9 @@ for root, dirs, files in os.walk(cwd):
         if current_path2.startswith('epdiy_original'):
             continue
 
+        if GetDepend('EPD_USE_LVGL') and current_path2.startswith('tjpgd3'):
+            continue
+
         inc = inc + [current_path]
 
         if current_path2.startswith('touch') or current_path2.startswith('m5Paper') or current_path2.startswith('sd_card') or current_path2.startswith('spiffs'):

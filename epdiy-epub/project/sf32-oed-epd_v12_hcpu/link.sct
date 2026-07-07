@@ -153,5 +153,7 @@ LR_IROM1 CODE_START_ADDR CODE_SIZE  {    ; load region size_region
 LR_IROM2 BUILTIN_RESOURCE_START_ADDR BUILTIN_RESOURCE_SIZE  {  ; load region size_region
   ER_IROM2 BUILTIN_RESOURCE_START_ADDR BUILTIN_RESOURCE_SIZE  {  ; RW data
    epub_ttf_data.o (.font_data)
+   *.o (.SECTION_TTF_HEADER.*)
+   *.o (.SECTION_TTF.*)
    }
 }

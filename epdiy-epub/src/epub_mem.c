@@ -3,6 +3,66 @@
 #include <rtthread.h>
 #include "mem_section.h"
 
+#if defined(PKG_USING_LITTLEVGL2RTT)
+#include "app_mem.h"
+
+extern rt_uint32_t used_sram_size(void);
+extern rt_uint32_t max_sram_size(void);
+
+void *epub_mem_malloc(size_t size)
+{
+    void *p = app_cache_alloc(size, CACHE_PSRAM);
+
+    if (!p)
+    {
+        rt_kprintf("epub_mem_alloc: size %d failed!", size);
+    }
+
+    return p;
+}
+
+void epub_mem_free(void *p)
+{
+    if (p)
+    {
+        app_cache_free(p);
+    }
+}
+
+void *epub_mem_realloc(void *rmem, size_t newsize)
+{
+    return app_cache_realloc(rmem, newsize, CACHE_PSRAM);
+}
+
+void *epub_mem_calloc(size_t nelem, size_t elsize)
+{
+    return app_cache_calloc(nelem, elsize, CACHE_PSRAM);
+}
+
+void *cxx_mem_allocate(size_t size)
+{
+    return epub_mem_malloc(size);
+}
+
+void cxx_mem_free(void *ptr)
+{
+    epub_mem_free(ptr);
+}
+
+rt_uint32_t heap_free_size(void)
+{
+    rt_uint32_t free_size = max_sram_size() - used_sram_size();
+
+#if IMAGE_CACHE_IN_PSRAM_SIZE > 0
+    extern struct rt_memheap app_image_psram_memheap;
+    free_size += app_image_psram_memheap.available_size;
+#endif
+
+    return free_size;
+}
+
+#else
+
 #define EPUB_MEMHEAP_POOL_SIZE (6*1024*1024)
 
 struct rt_memheap epub_psram_memheap;
@@ -14,13 +74,13 @@ extern rt_uint32_t used_sram_size(void);
 extern rt_uint32_t max_sram_size(void);
 
 
-static int app_cahe_memheap_init(void)
+static int epub_memheap_init(void)
 {
     rt_memheap_init(&epub_psram_memheap, "epub_psram_memheap", (void *)epub_psram_memheap_pool, EPUB_MEMHEAP_POOL_SIZE);
 
     return 0;
 }
-INIT_PREV_EXPORT(app_cahe_memheap_init);
+INIT_PREV_EXPORT(epub_memheap_init);
 
 static int is_memheap_addr(uint8_t *ptr)
 {
@@ -83,10 +143,12 @@ rt_uint32_t heap_free_size(void)
 }
 
 
+#endif /* PKG_USING_LITTLEVGL2RTT */
+
 /*==========================================================================
  * FreeType ƒ⁄¥Ê∑÷≈‰  ≈‰
  *========================================================================*/
-#ifdef PKG_FREETYPE
+#if defined(PKG_FREETYPE) && !defined(PKG_USING_LITTLEVGL2RTT)
 #include <string.h>
 
 void *ft_smalloc(size_t nbytes)
@@ -108,4 +170,4 @@ void *ft_scalloc(size_t count, size_t size)
 {
     return epub_mem_calloc(count, size);
 }
-#endif /* PKG_FREETYPE */
+#endif /* PKG_FREETYPE && !PKG_USING_LITTLEVGL2RTT */

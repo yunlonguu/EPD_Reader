@@ -5,7 +5,10 @@ import rtconfig
 
 cwd = GetCurrentDir()
 
-src = ['main.cpp','UIRegionsManager.cpp','epub_screen.cpp','epub_mem.c','epub_fonts.c','font_manager.c','ft_dfs_bridge.c','reading_settings.cpp','pan.c','wheather.c']
+if GetDepend('EPD_USE_LVGL'):
+    src = ['main_lvgl.cpp','epub_mem.c','epub_fonts.c','font_manager.c']
+else:
+    src = ['main.cpp','UIRegionsManager.cpp','epub_screen.cpp','epub_mem.c','epub_fonts.c','font_manager.c','ft_dfs_bridge.c','reading_settings.cpp']
 
 src = src + Glob('./assets/*.c') 
 CPPPATH = [cwd]
