@@ -131,6 +131,23 @@
 - 将开发板与墨水屏通过对应连接器连接，注意排线方向。
 - `SF32-OED-EPD_V1.1` 与 `SF32-OED-EPD_V1.2` 可共用 `sf32-oed-epd_base` 软件板级配置。
 
+### SF32LB57 系列板卡
+
+以下板卡基于 **SF32LB57x** 系列芯片，使用 EPD 8-bit 并行接口 + OPM060DA 墨水屏驱动，支持触控（GT967）。
+
+| 板卡名称 | SoC | PSRAM | NOR Flash |
+|---|---|---|---|
+| dpi-hdk_lb57gyd7n6_epd | SF32LB575YBBN6 | 8 MB | 16 MB |
+| dpi-hdk_lb57gyd7n6_epd16 | SF32LB57GYD7N6 | 16 MB | 16 MB |
+
+编译命令：
+
+```bash
+scons --board=sf32lb575-oed-epd_n16r8  -j8   # LB575
+scons --board=sf32lb57G-oed-epd_n16r16  -j8  # LB57G
+```
+
+
 ### 编译与烧录
 
 进入 `epdiy-epub/project` 后执行：
@@ -206,7 +223,8 @@ scons --board=sf32-oed-epd_v11 --board_search_path=.. --menuconfig
 │   ├── boards/                     # 硬件抽象层
 │   │   ├── battery/                # 电池管理（ADC 采样 + 电量表）
 │   │   ├── controls/               # 输入控制（按键 / 触控 / 动作语义）
-│   │   ├── display_dbi/            # DBI 8-bit 并行墨水屏驱动
+│   │   ├── display_dbi/            # DBI 8-bit 并行墨水屏驱动（V1.x 系列）
+│   │   ├── display_dbi_opm060da/   # EPD OPM060DA 屏驱（SF32LB57 系列，含 TPS 电源、波形表切换）
 │   │   ├── display_spi/            # SPI 墨水屏驱动
 │   │   └── touch/                  # 触控芯片驱动（FT5446U / FT6336U / GT967）
 │   ├── assets/                     # 内置位图资源（C 数组）
@@ -218,7 +236,10 @@ scons --board=sf32-oed-epd_v11 --board_search_path=.. --menuconfig
 │   └── main.cpp                    # 程序入口（UI 状态机主循环）
 │
 ├── tools/                          # 辅助工具（字体转换脚本）
+│   └── waveform_xlsx_to_c.py       # 波形表 Excel → C 数组转换工具
 └── waveform/                       # 墨水屏波形文件及解码库
+    ├── epd_waveform.bin            # 预编译二进制波形文件
+    └── libepd_waveform_bin_reader_gcc.a  # 波形读取预编译库
 ```
 
 ---
@@ -368,6 +389,54 @@ menuconfig --board=sf32-oed-epd_v12 --board_search_path=..
 ```
 
 参考：[SiFli 屏幕模块适配说明](https://wiki.sifli.com/tools/%E5%B1%8F%E5%B9%95%E8%B0%83%E8%AF%95/%E6%B7%BB%E5%8A%A0%E5%B1%8F%E5%B9%95%E6%A8%A1%E7%BB%84%EF%BC%883%20%E5%A4%96%E7%BD%AE%EF%BC%89.html)
+
+---
+
+## 波形表切换
+打库波形表的工作电压和工作模式不同,会让局刷效果更好,重影问题有答复改善
+
+项目支持两种波形表工作模式，通过 `menuconfig` 中的 `EPD_WAVEFORM_USE_BIN` 选项切换。
+
+### 源码波形（默认）
+
+波形表直接编译进固件，无需额外烧录文件。
+
+| 参数 | 值 | 说明 |
+|---|---|---|
+| SDMODE | 0 | 源极驱动模式 |
+| VCOM 电压 | -1.00V (1000mV) | 公共电极参考电压 |
+| 波形存储 | C 数组，编译进固件 | `yzc085_wave_full_0_100[32][256]` 等 |
+| LUT 填充 | 直接赋值 | 波形值写入 bit[1:0] |
+
+### 打库波形（`EPD_WAVEFORM_USE_BIN=y`）
+
+使用原厂提供的预编译二进制波形文件 `epd_waveform.bin`，通过 NOR Flash 分区 `wave_table` 烧录到芯片中。波形表支持多温区分段，帧数根据温度和模式动态查询。
+
+| 参数 | 值 | 说明 |
+|---|---|---|
+| SDMODE | 1 | 源极驱动模式（打库波形要求） |
+| VCOM 电压 | -2.10V (2100mV) | 公共电极参考电压（打库波形要求） |
+| 波形存储 | NOR Flash `wave_table` 分区 | `epd_waveform.bin` 烧录到指定地址 |
+| LUT 填充 | 库填充 bit[4:3]，再 >> 3 到 bit[1:0] | 适配 EPD_8BIT + F2_SWAP 硬件 |
+
+**启用方式：**
+
+```bash
+scons --board=sf32lb57-dpi-hdk_n16r8_epd --board_search_path=.. --menuconfig
+```
+
+在 `Board → Built-in LCD module driver → 6inch EPD OPM060DA 8bit` 下勾选 `Use binary waveform table`。
+
+**SDMODE 与 VCOM 差异说明：**
+
+两种模式的硬件驱动参数不同，代码中通过 `#ifdef EPD_WAVEFORM_USE_BIN` 条件编译自动切换：
+
+- **SDMODE=0**（源码波形）：源极驱动器标准时序，配合明码波形 LUT 数据格式。
+- **SDMODE=1**（打库波形）：源极驱动器对齐二进制波形数据的时序要求。
+- **VCOM=-1.00V**（源码波形）：适配明码波形表的液晶驱动电压。
+- **VCOM=-2.10V**（打库波形）：适配原厂二进制波形表的液晶驱动电压，电压绝对值更大以增强驱动能力。
+
+> **注意：** 切换波形模式后需重新烧录完整固件。打库模式首次使用时需确保 `epd_waveform.bin` 已通过 `AddCustomImg("wave_table", ...)` 打包进烧录镜像。
 
 
 
