@@ -120,8 +120,14 @@ int ADCBattery::get_percentage()
 
 bool ADCBattery::is_charging()
 {
-    int pin_val = rt_pin_read(CHG_STATUS);
+    int pin_val;
+#ifdef SF32LB57X
     return pin_val == 0;
+#else
+    pin_val = rt_pin_read(CHG_STATUS);
+    return pin_val == 0;
+#endif
+
 }
 
 void ADCBattery::stop_battery_monitor()

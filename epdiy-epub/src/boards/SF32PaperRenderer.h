@@ -5,8 +5,9 @@
 #include "boards/controls/SF32_TouchControls.h"
 extern "C" {
 #include "mem_section.h"
-
+#ifdef SF32LB52x
 #include "epd_pin_defs.h"
+#endif
 L2_NON_RET_BSS_SECT_BEGIN(frambuf)
 #ifdef EPDIY_EPUB_1BPP
 L2_NON_RET_BSS_SECT(frambuf, ALIGN(64) static uint8_t framebuffer1[(EPD_WIDTH * EPD_HEIGHT + 7) / 8]);//1bpp

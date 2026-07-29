@@ -6,7 +6,7 @@
 static ActionCallback_t action_cbk ;
 void button_event_handler(int32_t pin, button_action_t action)
 {
-#if defined (BSP_USING_BOARD_SF32_OED_EPD_V11) || defined(BSP_USING_BOARD_SF32_OED_EPD_V12_SPI) || defined(BSP_USING_BOARD_SF32_OED_EPD_V12)
+#if defined (BSP_USING_BOARD_SF32_OED_EPD_V11) || defined(BSP_USING_BOARD_SF32_OED_EPD_V12_SPI) || defined(BSP_USING_BOARD_SF32_OED_EPD_V12) || defined(BSP_USING_BOARD_SF32LB57_DPI_HDK_N16R8_EPD) || defined(BSP_USING_BOARD_SF32LB57_DPI_HDK_N16R16_EPD)
   {
       if (action == BUTTON_CLICKED)
       {
@@ -81,7 +81,12 @@ SF32_ButtonControls::SF32_ButtonControls(
 {
   int32_t id;
   button_cfg_t cfg;
+#ifdef SF32LB57X
+  cfg.pin = 34;
+#else
   cfg.pin = EPD_KEY1;
+
+#endif
 
   cfg.active_state = BUTTON_ACTIVE_HIGH;
   cfg.mode = PIN_MODE_INPUT;
@@ -93,7 +98,7 @@ SF32_ButtonControls::SF32_ButtonControls(
       RT_ASSERT(0);
   }
  
-#if !defined(BSP_USING_BOARD_SF32_OED_EPD_V12_SPI) && !defined(BSP_USING_BOARD_SF32_OED_EPD_V11) && !defined(BSP_USING_BOARD_SF32_OED_EPD_V12)
+#if !defined(BSP_USING_BOARD_SF32_OED_EPD_V12_SPI) && !defined(BSP_USING_BOARD_SF32_OED_EPD_V11) && !defined(BSP_USING_BOARD_SF32_OED_EPD_V12) && !defined(BSP_USING_BOARD_SF32LB57_DPI_HDK_N16R8_EPD) && !defined(BSP_USING_BOARD_SF32LB57_DPI_HDK_N16R16_EPD)
   cfg.pin = EPD_KEY2;
   cfg.active_state = BUTTON_ACTIVE_HIGH;
   cfg.mode = PIN_MODE_INPUT;

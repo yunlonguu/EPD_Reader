@@ -89,7 +89,7 @@ static const uint8_t *p_current_wave_from = NULL;
 void epd_wave_table(void)
 {
 #ifdef  EPD_WAVEFORM_USE_BIN
-    epd_waveform_bin_inited_ret = waveform_bin_reader_init(CUSTOM_EPD_WAVE_TABLE_START_ADDR, CUSTOM_EPD_WAVE_TABLE_SIZE);
+    epd_waveform_bin_inited_ret = waveform_bin_reader_init(CUSTOM_EPD_WAVE_TABLE_SIZE);
 
     if (epd_waveform_bin_inited_ret != 0)
     {
@@ -144,7 +144,7 @@ void epd_wave_table_fill_lut(uint32_t *p_epic_lut, uint32_t frame_num)
 
 uint16_t epd_get_vcom_voltage(void)
 {
-#if defined(LCD_USING_EPD_R7D005)
+#if defined(LCD_USING_EPD_R7D005) || defined(EPD_WAVEFORM_USE_BIN)
     return 2100;
 #else
     return 1050;
@@ -157,7 +157,7 @@ const EPD_TimingConfig *epd_get_timing_config(void)
     static const EPD_TimingConfig timing_config =
     {
         .sclk_freq = 24,
-#ifdef LCD_USING_EPD_R7D005
+#ifdef defined(LCD_USING_EPD_R7D005) || defined(EPD_WAVEFORM_USE_BIN)
         .SDMODE = 1,
 #else
         .SDMODE = 0,
